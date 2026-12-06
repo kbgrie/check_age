@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3TN HUB // Roblox Account Telemetry Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #060a12;
+      --bg-surface: #0b1220;
+      --bg-panel: #10192c;
+      --bg-panel-elevated: #15213a;
+      --border-subtle: rgba(125, 211, 252, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.36);
+
+      --ice-cyan: #38bdf8;
+      --ice-glow: rgba(56, 189, 248, 0.22);
+      --violet-metal: #a78bfa;
+      --violet-glow: rgba(167, 139, 250, 0.2);
+      --amber-core: #fbbf24;
+      --amber-glow: rgba(251, 191, 36, 0.18);
+      --emerald-ok: #34d399;
+      --rose-err: #fb7185;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(167, 139, 250, 0.08) 0%, transparent 40%),
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* TOP TELEMETRY BAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(6, 10, 18, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(167, 139, 250, 0.25));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px var(--ice-glow);
+    }
+
+    .brand-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--ice-cyan);
+      letter-spacing: 0.05em;
+    }
+
+    .discord-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 18px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      border: 1px solid rgba(196, 181, 253, 0.45);
+      color: #ffffff;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      box-shadow: 0 0 20px rgba(124, 58, 237, 0.35);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .discord-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(139, 92, 246, 0.6);
+      filter: brightness(1.08);
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* HUD FRAME */
+    .hud-panel {
+      background: linear-gradient(180deg, var(--bg-panel) 0%, var(--bg-surface) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hud-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 90px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--ice-cyan), transparent);
+    }
+
+    .panel-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(6, 10, 18, 0.35);
+    }
+
+    .panel-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ice-cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ice-cyan);
+      box-shadow: 0 0 10px var(--ice-cyan);
+    }
+
+    .panel-body {
+      padding: 20px;
+    }
+
+    /* INPUT CONSOLE */
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .input-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    textarea.console-textarea {
+      width: 100%;
+      height: 210px;
+      background: #05080f;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 14px;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea.console-textarea:focus {
+      border-color: var(--ice-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+
+    .control-sidebar {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(5, 8, 15, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 16px;
+    }
+
+    .dropzone {
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .dropzone:hover {
+      background: rgba(56, 189, 248, 0.06);
+      border-color: var(--ice-cyan);
+    }
+
+    .dropzone-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dropzone-hint {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .line-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--amber-core);
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: rgba(251, 191, 36, 0.07);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      border-radius: 5px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--ice-cyan);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(56, 189, 248, 0.16));
+      color: #ffffff;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 18px var(--ice-glow);
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.45), rgba(56, 189, 248, 0.28));
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--rose-err);
+      color: var(--rose-err);
+    }
+
+    /* KPI TELEMETRY CARDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-val {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-val.cyan { color: var(--ice-cyan); }
+    .kpi-val.emerald { color: var(--emerald-ok); }
+    .kpi-val.rose { color: var(--rose-err); }
+    .kpi-val.amber { color: var(--amber-core); }
+    .kpi-val.violet { color: var(--violet-metal); }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* EXTREMES BANNER */
+    .extremes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .extremes-grid { grid-template-columns: 1fr; }
+    }
+
+    .extreme-box {
+      background: rgba(5, 8, 15, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--amber-core);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+
+    .extreme-box.newest {
+      border-left-color: var(--violet-metal);
+    }
+
+    .extreme-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--amber-core);
+      margin-bottom: 4px;
+    }
+
+    .extreme-box.newest .extreme-tag {
+      color: var(--violet-metal);
+    }
+
+    .extreme-user {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .extreme-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    /* EXPORT BAR */
+    .export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-export {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 6px;
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .btn-export:hover {
+      border-color: var(--ice-cyan);
+      color: var(--ice-cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .btn-export.warn:hover {
+      border-color: var(--rose-err);
+      color: var(--rose-err);
+      background: rgba(251, 113, 133, 0.08);
+    }
+
+    /* ANALYTICS TABLES GRID */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 1150px) {
+      .analytics-grid { grid-template-columns: 1fr; }
+    }
+
+    .table-wrap {
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    table.tele-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+    }
+
+    table.tele-table th {
+      position: sticky;
+      top: 0;
+      background: #09101d;
+      color: var(--text-secondary);
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+    }
+
+    table.tele-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.07);
+      color: var(--text-primary);
+    }
+
+    table.tele-table tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--ice-cyan), var(--violet-metal));
+      border-radius: 3px;
+    }
+
+    /* TOAST & ERROR */
+    .alert-box {
+      padding: 12px 16px;
+      border-radius: 6px;
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      color: #fecdd3;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      border: 1px solid var(--ice-cyan);
+      color: var(--ice-cyan);
+      padding: 11px 18px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER TELEMETRY BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+            <line x1="12" y1="22" x2="12" y2="15.5"></line>
+            <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">3TN HUB CHECK AGE ACCOUNT</div>
+          <div class="brand-sub">ROBLOX ACCOUNT AGE &amp; SuperVip</div>
+        </div>
+      </div>
+
+      <a href="{{ discord_invite_url }}" target="_blank" rel="noopener noreferrer" class="discord-cta">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+        </svg>
+        Tham Gia Discord
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alertBox" class="alert-box"></div>
+
+    <!-- PANEL 1: INPUT CONSOLE -->
+    <section class="hud-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="pulse-dot"></span>
+          01 // NẠP DỮ LIỆU TÀI KHOẢN (TK:MK:COOKIE)
+        </div>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--text-secondary);">
+          HỖ TRỢ GIẢI MÃ PROTOBUF OFFLINE + SMART UID INTERPOLATION (UTC+7)
+        </span>
+      </div>
+      <div class="panel-body">
+        <div class="input-grid">
+          <textarea id="accountsInput" class="console-textarea" placeholder="Dán danh sách tài khoản vào đây (mỗi dòng 1 acc):&#10;user1:pass1:_|WARNING:-DO-NOT-SHARE-THIS.--Sharing-this-will-allow-someone-to-log-in-as-you-and-to-steal-your-ROBUX-and-items.|_...&#10;user2:pass2:_|WARNING:..."></textarea>
+
+          <div class="control-sidebar">
+            <label class="dropzone" for="fileUpload">
+              <div class="dropzone-title">+ TẢI LÊN FILE .TXT</div>
+              <div class="dropzone-hint">Chọn tệp danh sách acc từ máy tính / điện thoại</div>
+              <input type="file" id="fileUpload" accept=".txt" class="hidden" />
+            </label>
+
+            <div class="line-counter">
+              <span>SỐ DÒNG ĐÃ NẠP:</span>
+              <strong id="lineCount">0 ACC</strong>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnAnalyze" class="btn-primary" onclick="startAnalysis()">PHÂN TÍCH NGAY</button>
+              <button type="button" class="btn-ghost" onclick="clearInput()">XÓA</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS SECTION -->
+    <div id="resultsWrapper" class="hidden" style="display: flex; flex-direction: column; gap: 22px;">
+
+      <!-- KPI STRIP -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">TỔNG SỐ TÀI KHOẢN</span>
+          <span id="kpiTotal" class="kpi-val cyan">0</span>
+          <span id="kpiElapsed" class="kpi-sub">Thời gian: 0.00s</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">CHECK THÀNH CÔNG</span>
+          <span id="kpiSuccess" class="kpi-val emerald">0</span>
+          <span id="kpiRate" class="kpi-sub">Tỷ lệ: 0%</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">LỖI / KHÔNG LẤY ĐƯỢC</span>
+          <span id="kpiFailed" class="kpi-val rose">0</span>
+          <span class="kpi-sub">Sai format hoặc thiếu UID</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">TUỔI ACC TRUNG BÌNH</span>
+          <span id="kpiAvgAge" class="kpi-val amber">0 ngày</span>
+          <span id="kpiAvgDate" class="kpi-sub">Mốc TB: --/--/----</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">THỜI ĐIỂM QUÉT (VN)</span>
+          <span id="kpiScanTime" class="kpi-val violet" style="font-size: 1.15rem; margin-top: 4px;">--:--:--</span>
+          <span class="kpi-sub">Múi giờ UTC+7</span>
+        </div>
+      </section>
+
+      <!-- EXTREMES & EXPORT ACTIONS -->
+      <section class="hud-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="pulse-dot" style="background: var(--amber-core); box-shadow: 0 0 10px var(--amber-core);"></span>
+            02 // CỰC TRỊ DÀN ACC &amp; XUẤT DỮ LIỆU NHANH
+          </div>
+          <div class="export-bar">
+            <button class="btn-export" onclick="copyExport('with_date')">📋 Copy Kèm Ngày Tạo</button>
+            <button class="btn-export" onclick="downloadExport('with_date', 'acc_kem_ngay_tao.txt')">⬇ Tải acc_kem_ngay_tao.txt</button>
+            <button class="btn-export" onclick="downloadExport('detail', 'ketqua_chitiet.txt')">⬇ Tải ketqua_chitiet.txt</button>
+            <button id="btnFailedExport" class="btn-export warn hidden" onclick="downloadExport('failed', 'acc_loi.txt')">⚠ Tải acc_loi.txt</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="extremes-grid">
+            <div class="extreme-box">
+              <div class="extreme-tag">★ ACC TẠO LÂU NHẤT (OLDEST)</div>
+              <div id="oldestUser" class="extreme-user">---</div>
+              <div id="oldestMeta" class="extreme-meta">Ngày tạo: --- | Tuổi: ---</div>
+            </div>
+            <div class="extreme-box newest">
+              <div class="extreme-tag">★ ACC TẠO MỚI NHẤT (NEWEST)</div>
+              <div id="newestUser" class="extreme-user">---</div>
+              <div id="newestMeta" class="extreme-meta">Ngày tạo: --- | Tuổi: ---</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DISTRIBUTIONS GRID -->
+      <section class="analytics-grid">
+        <!-- BY DATE -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <div class="panel-title">PHÂN BỔ THEO NGÀY TẠO</div>
+          </div>
+          <div class="table-wrap">
+            <table class="tele-table">
+              <thead>
+                <tr>
+                  <th>Ngày tạo</th>
+                  <th>Số lượng</th>
+                  <th>Tỷ lệ</th>
+                  <th>Cách đây</th>
+                </tr>
+              </thead>
+              <tbody id="tblByDate"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BY MONTH -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <div class="panel-title">THEO THÁNG / NĂM</div>
+          </div>
+          <div class="table-wrap">
+            <table class="tele-table">
+              <thead>
+                <tr>
+                  <th>Tháng/Năm</th>
+                  <th>Số lượng</th>
+                  <th>Tỷ lệ</th>
+                </tr>
+              </thead>
+              <tbody id="tblByMonth"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BY AGE BRACKET -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <div class="panel-title">PHÂN KHÚC ĐỘ TUỔI</div>
+          </div>
+          <div class="table-wrap">
+            <table class="tele-table">
+              <thead>
+                <tr>
+                  <th>Phân khúc</th>
+                  <th>SL</th>
+                  <th>Tỷ lệ</th>
+                </tr>
+              </thead>
+              <tbody id="tblByBracket"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREVIEW TABLE -->
+      <section class="hud-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="pulse-dot" style="background: var(--violet-metal); box-shadow: 0 0 10px var(--violet-metal);"></span>
+            03 // CHI TIẾT TÀI KHOẢN (HIỂN THỊ TỐI ĐA 500 DÒNG ĐẦU)
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height: 420px;">
+          <table class="tele-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Username</th>
+                <th>User ID (UID)</th>
+                <th>Ngày Tạo (VN)</th>
+                <th>Độ Tuổi</th>
+              </tr>
+            </thead>
+            <tbody id="tblItems"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div id="toast" class="toast">Đã sao chép vào bộ nhớ tạm</div>
+
+  <script>
+    let cachedExports = { with_date: "", detail: "", failed: "" };
+
+    const accountsInput = document.getElementById("accountsInput");
+    const lineCountEl = document.getElementById("lineCount");
+    const fileUpload = document.getElementById("fileUpload");
+
+    function updateLineCounter() {
+      const lines = accountsInput.value.split(/\r?\n/).filter(l => l.trim().length > 0);
+      lineCountEl.textContent = `${lines.length.toLocaleString()} ACC`;
+    }
+
+    accountsInput.addEventListener("input", updateLineCounter);
+
+    fileUpload.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        accountsInput.value = ev.target.result || "";
+        updateLineCounter();
+        showToast(`Đã nạp file ${file.name}`);
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    function clearInput() {
+      accountsInput.value = "";
+      fileUpload.value = "";
+      updateLineCounter();
+      document.getElementById("alertBox").style.display = "none";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("alertBox");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    async function startAnalysis() {
+      const alertBox = document.getElementById("alertBox");
+      alertBox.style.display = "none";
+
+      const rawText = accountsInput.value.trim();
+      if (!rawText) {
+        showError("Vui lòng nhập hoặc tải lên danh sách tài khoản (tk:mk:cookie).");
+        return;
+      }
+
+      const btn = document.getElementById("btnAnalyze");
+      btn.disabled = true;
+      btn.textContent = "ĐANG QUÉT MA TRẬN UID...";
+
+      try {
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ accounts_text: rawText })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          showError(data.message || "Có lỗi xảy ra trong quá trình phân tích.");
+          return;
+        }
+
+        renderResults(data);
+      } catch (err) {
+        showError("Không thể kết nối tới máy chủ xử lý. Vui lòng thử lại.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "PHÂN TÍCH NGAY";
+      }
+    }
+
+    function renderResults(data) {
+      const { metrics, distributions, items, exports: expData } = data;
+      cachedExports = expData;
+
+      document.getElementById("resultsWrapper").classList.remove("hidden");
+
+      document.getElementById("kpiTotal").textContent = metrics.total.toLocaleString();
+      document.getElementById("kpiElapsed").textContent = `Xử lý: ${metrics.elapsed}s`;
+      document.getElementById("kpiSuccess").textContent = metrics.success.toLocaleString();
+      document.getElementById("kpiRate").textContent = `Tỷ lệ: ${metrics.success_rate}%`;
+      document.getElementById("kpiFailed").textContent = metrics.failed.toLocaleString();
+      document.getElementById("kpiAvgAge").textContent = metrics.avg_age_desc;
+      document.getElementById("kpiAvgDate").textContent = `TB: ${metrics.avg_created_str}`;
+      document.getElementById("kpiScanTime").textContent = metrics.scanned_time_vn;
+
+      if (metrics.oldest) {
+        document.getElementById("oldestUser").textContent = `${metrics.oldest.user} (UID: ${metrics.oldest.uid})`;
+        document.getElementById("oldestMeta").textContent = `Ngày tạo: ${metrics.oldest.created} | Tuổi: ${metrics.oldest.age_desc}`;
+      } else {
+        document.getElementById("oldestUser").textContent = "Không có dữ liệu";
+        document.getElementById("oldestMeta").textContent = "---";
+      }
+
+      if (metrics.newest) {
+        document.getElementById("newestUser").textContent = `${metrics.newest.user} (UID: ${metrics.newest.uid})`;
+        document.getElementById("newestMeta").textContent = `Ngày tạo: ${metrics.newest.created} | Tuổi: ${metrics.newest.age_desc}`;
+      } else {
+        document.getElementById("newestUser").textContent = "Không có dữ liệu";
+        document.getElementById("newestMeta").textContent = "---";
+      }
+
+      const btnFailed = document.getElementById("btnFailedExport");
+      if (metrics.failed > 0 && cachedExports.failed) {
+        btnFailed.classList.remove("hidden");
+        btnFailed.textContent = `⚠ Tải acc_loi.txt (${metrics.failed})`;
+      } else {
+        btnFailed.classList.add("hidden");
+      }
+
+      // Render bảng ngày tạo
+      document.getElementById("tblByDate").innerHTML = distributions.by_date.map(r => `
+        <tr>
+          <td>${r.date}</td>
+          <td>${r.count.toLocaleString()}</td>
+          <td>${r.pct}%</td>
+          <td>${r.days_ago} ngày</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="color:var(--text-muted)">Không có dữ liệu</td></tr>`;
+
+      // Render bảng tháng/năm
+      document.getElementById("tblByMonth").innerHTML = distributions.by_month.map(r => `
+        <tr>
+          <td>${r.month}</td>
+          <td>${r.count.toLocaleString()}</td>
+          <td>${r.pct}%</td>
+        </tr>
+      `).join("") || `<tr><td colspan="3" style="color:var(--text-muted)">Không có dữ liệu</td></tr>`;
+
+      // Render bảng phân khúc
+      document.getElementById("tblByBracket").innerHTML = distributions.by_bracket.map(r => `
+        <tr>
+          <td>
+            <div>${r.label}</div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${r.pct}%"></div></div>
+          </td>
+          <td>${r.count.toLocaleString()}</td>
+          <td>${r.pct}%</td>
+        </tr>
+      `).join("");
+
+      // Render bảng chi tiết
+      document.getElementById("tblItems").innerHTML = items.map(it => `
+        <tr>
+          <td>${it.idx}</td>
+          <td style="color:var(--ice-cyan); font-weight:600;">${escapeHtml(it.user)}</td>
+          <td>${it.uid}</td>
+          <td>${it.created_datetime}</td>
+          <td>${it.age_desc}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--text-muted)">Không có tài khoản hợp lệ</td></tr>`;
+    }
+
+    function copyExport(key) {
+      const text = cachedExports[key];
+      if (!text) {
+        showToast("Không có dữ liệu để sao chép");
+        return;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("Đã sao chép danh sách vào Clipboard!");
+      });
+    }
+
+    function downloadExport(key, filename) {
+      const text = cachedExports[key];
+      if (!text) {
+        showToast("Không có dữ liệu để tải xuống");
+        return;
+      }
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
